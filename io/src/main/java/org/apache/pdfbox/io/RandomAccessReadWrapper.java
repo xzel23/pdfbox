@@ -23,7 +23,7 @@ import java.util.Objects;
  * An implementation of the RandomAccessRead interface to store data in memory. The data will be stored in chunks
  * organized in an ArrayList.
  */
-public class RandomAccessReadWrapper implements RandomAccessRead
+public final class RandomAccessReadWrapper implements RandomAccessRead
 {
     // the data to be read
     private byte[] data;
