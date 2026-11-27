@@ -33,6 +33,7 @@ import org.apache.pdfbox.cos.COSDictionary;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.cos.COSNull;
 import org.apache.pdfbox.cos.COSNumber;
+import org.apache.pdfbox.cos.CSUtil;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
 
 /**
@@ -228,14 +229,13 @@ public class PDFStreamParser extends COSParser
                         dotNotRead = false;
                     }
                 }
-                String s = buf.toString();
-                if ("+".equals(s))
+                if (CSUtil.contentEquals(buf, "+"))
                 {
                     // PDFBOX-5906
                     LOG.warn("isolated '+' is ignored");
                     return COSNull.NULL;
                 }
-                return COSNumber.get(s);
+                return COSNumber.get(buf);
             case 'B':
                 String nextOperator = readString();
                 Operator beginImageOP = Operator.getOperator(nextOperator);

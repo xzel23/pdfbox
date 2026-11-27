@@ -33,6 +33,7 @@ import java.util.GregorianCalendar;
 import java.util.Locale;
 import java.util.SimpleTimeZone;
 import java.util.TimeZone;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -54,6 +55,8 @@ public final class DateConverter
     public static final DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatterBuilder().parseCaseInsensitive()
             .append(DateTimeFormatter.ISO_LOCAL_DATE_TIME).parseLenient().appendOffset("+HH:MM", "Z").parseStrict()
             .toFormatter();
+
+    private static final Predicate<String> IS_ISO860_DATE_STRING = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T.*").asMatchPredicate();
 
     /**
      * According to check-style, Utility classes should not have a public or default constructor.
@@ -91,7 +94,7 @@ public final class DateConverter
             {
                 SimpleTimeZone zone = null;
 
-                if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2}T.*", date))
+                if (IS_ISO860_DATE_STRING.test(date))
                 {
                     try
                     {

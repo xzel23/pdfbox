@@ -823,7 +823,7 @@ public class COSParser extends BaseParser implements ICOSParser
             source.rewind(1);
         }
 
-        return COSNumber.get(buf.toString());
+        return COSNumber.get(buf);
     }
 
     /**
