@@ -18,21 +18,18 @@
 package org.apache.fontbox.cmap;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Many CMaps are using the same values for the mapped strings. This class provides all common one- and two-byte
  * mappings to avoid duplicate strings.
  */
-public class CMapStrings
+public final class CMapStrings
 {
-    private static final List<String> twoByteMappings = new ArrayList<>(256 * 256);
-    private static final List<String> oneByteMappings = new ArrayList<>(256);
+    private static final String[] ONE_BYTE_MAPPINGS = new String[256];
+    private static final String[] TWO_BYTE_MAPPINGS = new String[256 * 256];
 
-    private static final List<Integer> indexValues = new ArrayList<>(256 * 256);
-    private static final List<byte[]> oneByteValues = new ArrayList<>(256);
-    private static final List<byte[]> twoByteValues = new ArrayList<>(256 * 256);
+    private static final byte[][] ONE_BYTE_VALUES = new byte[256][];
+    private static final byte[][] TWO_BYTE_VALUES = new byte[256 * 256][];
 
     static
     {
@@ -51,16 +48,15 @@ public class CMapStrings
             for (int j = 0; j < 256; j++)
             {
                 byte[] bytes = { (byte) i, (byte) j };
-                twoByteMappings.add(new String(bytes, StandardCharsets.UTF_16BE));
-                twoByteValues.add(bytes);
-                indexValues.add((i * 256) + j);
+                TWO_BYTE_MAPPINGS[(i << 8) | j] = new String(bytes, StandardCharsets.UTF_16BE);
+                TWO_BYTE_VALUES[(i << 8) | j] = bytes;
             }
         }
         for (int i = 0; i < 256; i++)
         {
             byte[] bytes = { (byte) i };
-            oneByteMappings.add(new String(bytes, StandardCharsets.ISO_8859_1));
-            oneByteValues.add(bytes);
+            ONE_BYTE_MAPPINGS[i] = new String(bytes, StandardCharsets.ISO_8859_1);
+            ONE_BYTE_VALUES[i] = bytes;
         }
     }
 
@@ -76,9 +72,9 @@ public class CMapStrings
         switch (bytes.length)
         {
             case 1:
-                return oneByteMappings.get(CMap.toInt(bytes));
+                return ONE_BYTE_MAPPINGS[bytes[0] & 0xff];
             case 2:
-                return twoByteMappings.get(CMap.toInt(bytes));
+                return TWO_BYTE_MAPPINGS[((bytes[0] & 0xff) << 8) | (bytes[1] & 0xff)];
             default:
                 return null;
         }
@@ -92,13 +88,17 @@ public class CMapStrings
      * @param bytes the given combination of bytes
      * @return the Integer representation for the given combination of bytes
      */
-    public static Integer getIndexValue(byte[] bytes)
+    public static int getIndexValue(byte[] bytes)
     {
-        if (bytes.length > 2)
+        switch (bytes.length)
         {
-            return null;
+            case 1:
+                return bytes[0] & 0xff;
+            case 2:
+                return ((bytes[0] & 0xff) << 8) | (bytes[1] & 0xff);
+            default:
+                throw new IllegalArgumentException( "Invalid number of bytes " + bytes.length);
         }
-        return indexValues.get(CMap.toInt(bytes));
     }
 
     /**
@@ -110,12 +110,15 @@ public class CMapStrings
      */
     public static byte[] getByteValue(byte[] bytes)
     {
-        if (bytes.length > 2)
+        switch (bytes.length)
         {
-            return null;
+            case 1:
+                return ONE_BYTE_VALUES[bytes[0] & 0xff];
+            case 2:
+                return TWO_BYTE_VALUES[((bytes[0] & 0xff) << 8) | (bytes[1] & 0xff)];
+            default:
+                return null;
         }
-        return bytes.length == 1 ? oneByteValues.get(CMap.toInt(bytes))
-                : twoByteValues.get(CMap.toInt(bytes));
     }
 
 }
